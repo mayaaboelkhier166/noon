@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noon Product QA API Documentation</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --panel: #f7f8fa;
+      --text: #172026;
+      --muted: #62717d;
+      --line: #d9e0e4;
+      --accent: #00796b;
+      --yellow: #f3c500;
+      --danger: #b42318;
+      --code: #111820;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      padding: 28px 22px;
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+    }
+
+    nav h1 {
+      margin: 0 0 20px;
+      font-size: 1.1rem;
+    }
+
+    nav a {
+      display: block;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 5px 0;
+      font-size: 0.9rem;
+    }
+
+    main {
+      max-width: 980px;
+      padding: 42px 56px 72px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #101820, #00796b);
+      color: white;
+      border-radius: 10px;
+      padding: 32px;
+      margin-bottom: 36px;
+    }
+
+    .hero h2 {
+      margin: 0 0 6px;
+      font-size: 2rem;
+    }
+
+    h2 {
+      margin-top: 38px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--yellow);
+      font-size: 1.35rem;
+    }
+
+    h3 {
+      margin-top: 26px;
+      font-size: 1.05rem;
+    }
+
+    p,
+    li {
+      color: var(--muted);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 22px;
+      font-size: 0.9rem;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--line);
+      padding: 9px 11px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      background: #172026;
+      color: white;
+    }
+
+    code {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      background: var(--panel);
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    pre {
+      background: var(--code);
+      color: #eaf2f4;
+      border-radius: 8px;
+      padding: 16px;
+      overflow: auto;
+      font-size: 0.86rem;
+    }
+
+    .endpoint {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+      margin: 16px 0;
+      background: white;
+    }
+
+    .method {
+      display: inline-block;
+      min-width: 48px;
+      text-align: center;
+      color: white;
+      background: var(--accent);
+      border-radius: 5px;
+      padding: 3px 8px;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    .post {
+      background: #1565c0;
+    }
+
+    .admin {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .note {
+      border-left: 4px solid var(--yellow);
+      background: var(--panel);
+      padding: 12px 14px;
+      border-radius: 0 6px 6px 0;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      nav {
+        position: static;
+        height: auto;
+      }
+
+      main {
+        padding: 24px 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+    <nav>
+      <h1>Noon QA API</h1>
+      <a href="#overview">Overview</a>
+      <a href="#auth">Authentication</a>
+      <a href="#cors">CORS</a>
+      <a href="#limits">Rate Limits</a>
+      <a href="#endpoints">Endpoints</a>
+      <a href="#schemas">Schemas</a>
+      <a href="#errors">Errors</a>
+      <a href="#examples">Examples</a>
+    </nav>
+
+    <main>
+      <section class="hero" id="overview">
+        <h2>Noon Product QA API</h2>
+        <p>FastAPI service for bilingual RAG over Noon.com Egypt product data. It combines Selenium scraping,
+          text cleaning, BM25, FAISS, multilingual reranking, multi-provider QA, faithfulness scoring, metrics,
+          Telegram integration, and a bilingual frontend.</p>
+      </section>
+
+      <section id="auth">
+        <h2>Authentication</h2>
+        <p>Admin routes always require an <code>X-API-Key</code> header. Valid keys are configured with the
+          comma-separated <code>API_KEYS</code> environment variable.</p>
+        <pre><code>X-API-Key: your-admin-key</code></pre>
+        <p>Read routes are open by default. Set <code>REQUIRE_API_KEY_FOR_READS=true</code> to require the same
+          header on read endpoints.</p>
+      </section>
+
+      <section id="cors">
+        <h2>CORS</h2>
+        <p>CORS is controlled by <code>CORS_ORIGINS</code>, a comma-separated allowlist. The API no longer uses
+          <code>*</code> by default. Wildcard CORS is ignored unless <code>ALLOW_WILDCARD_CORS=true</code>.</p>
+      </section>
+
+      <section id="limits">
+        <h2>Rate Limits</h2>
+        <table>
+          <thead>
+            <tr><th>Endpoint</th><th>Limit</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>/ask</code></td><td>30/minute/IP</td></tr>
+            <tr><td><code>/search</code></td><td>60/minute/IP</td></tr>
+            <tr><td><code>/products/search</code></td><td>60/minute/IP</td></tr>
+            <tr><td><code>/scrape</code></td><td>5/minute/IP</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="endpoints">
+        <h2>Endpoints</h2>
+        <table>
+          <thead>
+            <tr><th>Method</th><th>Path</th><th>Auth</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>GET</td><td><code>/</code></td><td>none</td><td>API banner and docs links.</td></tr>
+            <tr><td>GET</td><td><code>/health</code></td><td>optional read-gate</td><td>Status, backend, uptime.</td></tr>
+            <tr><td>GET</td><td><code>/metrics</code></td><td>none</td><td>Prometheus metrics.</td></tr>
+            <tr><td>POST</td><td><code>/ask</code></td><td>optional read-gate</td><td>RAG QA in English or Arabic.</td></tr>
+            <tr><td>POST</td><td><code>/search</code></td><td>optional read-gate</td><td>Hybrid retrieval without answer generation.</td></tr>
+            <tr><td>POST</td><td><code>/products/search</code></td><td>optional read-gate</td><td>Semantic product search with filters.</td></tr>
+            <tr><td>GET</td><td><code>/products</code></td><td>optional read-gate</td><td>Browse indexed products.</td></tr>
+            <tr><td>GET</td><td><code>/sections</code></td><td>optional read-gate</td><td>Unique scraped sections.</td></tr>
+            <tr><td>GET</td><td><code>/categories</code></td><td>optional read-gate</td><td>Category counts.</td></tr>
+            <tr><td>POST</td><td><code>/scrape</code></td><td class="admin">admin</td><td>Run or queue scrape/reindex.</td></tr>
+            <tr><td>GET</td><td><code>/scrape/jobs</code></td><td class="admin">admin</td><td>List scrape jobs.</td></tr>
+            <tr><td>GET</td><td><code>/scrape/jobs/{job_id}</code></td><td class="admin">admin</td><td>Job status and result.</td></tr>
+            <tr><td>GET</td><td><code>/chunks</code></td><td class="admin">admin</td><td>Raw chunk dump.</td></tr>
+          </tbody>
+        </table>
+
+        <div class="endpoint">
+          <h3><span class="method post">POST</span> <code>/ask</code></h3>
+          <p>Main RAG endpoint. Request body:</p>
+          <pre><code>{
+  "question": "أرني هواتف سامسونج تحت 15000 جنيه",
+  "top_k": 5,
+  "mode": "auto",
+  "domain": "electronics"
+}</code></pre>
+          <p>Response includes <code>faithfulness_score</code>, structured <code>sources</code>, and
+            <code>products[]</code> with optional <code>image_url</code>.</p>
+        </div>
+
+        <div class="endpoint">
+          <h3><span class="method post">POST</span> <code>/products/search</code></h3>
+          <p>Semantic product search plus hard filters.</p>
+          <pre><code>{
+  "query": "Samsung phone",
+  "category": "electronics",
+  "brand": "Samsung",
+  "min_price": 0,
+  "max_price": 15000,
+  "top_k": 20
+}</code></pre>
+        </div>
+
+        <div class="endpoint">
+          <h3><span class="method post">POST</span> <code>/scrape</code></h3>
+          <p class="admin">Requires <code>X-API-Key</code>.</p>
+          <pre><code>{
+  "url": "https://www.noon.com/egypt-en/electronics/",
+  "force_refresh": true,
+  "max_pages": 5,
+  "async_job": true
+}</code></pre>
+        </div>
+      </section>
+
+      <section id="schemas">
+        <h2>Schemas</h2>
+        <h3>QuestionRequest</h3>
+        <table>
+          <thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><code>question</code></td><td>string</td><td>2-500 characters.</td></tr>
+            <tr><td><code>top_k</code></td><td>integer</td><td>1-20, default 5.</td></tr>
+            <tr><td><code>mode</code></td><td>enum</td><td><code>auto</code>, <code>extractive</code>, <code>generative</code>, <code>retrieval_only</code>.</td></tr>
+            <tr><td><code>domain</code></td><td>string|null</td><td>Optional section/category prefilter.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>AnswerResponse</h3>
+        <table>
+          <thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><code>question</code></td><td>string</td><td>Original user question.</td></tr>
+            <tr><td><code>answer</code></td><td>string</td><td>Grounded answer or refusal.</td></tr>
+            <tr><td><code>confidence</code></td><td>float</td><td>0-1 answer confidence.</td></tr>
+            <tr><td><code>faithfulness_score</code></td><td>float|null</td><td>HHEM or lexical faithfulness score for generated answers.</td></tr>
+            <tr><td><code>mode</code></td><td>string</td><td><code>extractive</code>, <code>extractive_ar</code>, <code>generative</code>, <code>retrieval_only</code>, <code>fallback</code>.</td></tr>
+            <tr><td><code>sources</code></td><td>SourceRef[]</td><td>Title, URL, section.</td></tr>
+            <tr><td><code>products</code></td><td>ProductSummary[]</td><td>Cards with brand, price, URL, text, optional image URL.</td></tr>
+            <tr><td><code>response_time_ms</code></td><td>float</td><td>Server timing.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>ProductSummary</h3>
+        <table>
+          <thead><tr><th>Field</th><th>Type</th></tr></thead>
+          <tbody>
+            <tr><td><code>id</code></td><td>string</td></tr>
+            <tr><td><code>title</code></td><td>string</td></tr>
+            <tr><td><code>brand</code></td><td>string</td></tr>
+            <tr><td><code>price</code></td><td>float|null</td></tr>
+            <tr><td><code>price_raw</code></td><td>string|null</td></tr>
+            <tr><td><code>category</code></td><td>string|null</td></tr>
+            <tr><td><code>url</code></td><td>string</td></tr>
+            <tr><td><code>text</code></td><td>string|null</td></tr>
+            <tr><td><code>image_url</code></td><td>string|null</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="errors">
+        <h2>Errors</h2>
+        <table>
+          <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>401</td><td>Missing or invalid <code>X-API-Key</code>.</td></tr>
+            <tr><td>403</td><td>Forbidden by upstream/proxy policy.</td></tr>
+            <tr><td>422</td><td>Pydantic validation error.</td></tr>
+            <tr><td>429</td><td>SlowAPI rate limit exceeded.</td></tr>
+            <tr><td>500</td><td>Engine, scrape, model, or provider error.</td></tr>
+            <tr><td>503</td><td>Admin access disabled because <code>API_KEYS</code> is not configured.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="examples">
+        <h2>Examples</h2>
+        <pre><code>curl -X POST http://localhost:8000/ask ^
+  -H "Content-Type: application/json" ^
+  -d "{\"question\":\"Samsung phones?\",\"top_k\":5}"</code></pre>
+        <pre><code>curl -H "X-API-Key: your-admin-key" http://localhost:8000/scrape/jobs</code></pre>
+        <p class="note">For the browser frontend, serve <code>frontend/</code> on port 3000 and open
+          <code>http://localhost:3000/?api=http://localhost:8000</code>.</p>
+      </section>
+    </main>
+  </div>
+</body>
+
+</html>

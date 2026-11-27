@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.lock
+
+      - name: Ruff
+        run: ruff check api core tests telegram_bot.py test_security_config.py
+
+      - name: Pytest
+        env:
+          PRELOAD_ENGINE: "false"
+          LOG_TO_FILE: "false"
+          API_KEYS: ci-test-key
+          REQUIRE_API_KEY_FOR_READS: "false"
+        run: pytest test_regression_qa_behavior.py test_security_config.py tests
+
+      - name: pip-audit
+        run: pip-audit -r requirements.lock
+
+      - name: Bandit
+        run: bandit -r api core telegram_bot.py -x "*/__pycache__/*" --severity-level high

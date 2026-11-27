@@ -1,0 +1,43 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Logs and local debug output
+*.log
+server_logs.txt
+pip_install_log.txt
+temp_procs.csv
+debug_noon.html
+curl_beauty.html
+check_prices_out.txt
+test_price_out.txt
+
+# Generated data and indexes
+data/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Docker/local build artifacts
+*.tar
+dist/
+build/

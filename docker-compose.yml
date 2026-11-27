@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  noon-qa:
+    build: .
+    container_name: noon-qa-api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - ENV=prod
+      - QA_BACKEND=generative
+      - LLM_PROVIDER=groq
+      - LLM_MODEL=llama-3.1-8b-instant
+      - RETRIEVER_TOP_K=5
+      - HF_TOKEN=${HF_TOKEN}
+      - API_KEYS=${API_KEYS}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:3000,http://localhost:8000}
+      - LOG_TO_FILE=false
+      - UVICORN_WORKERS=${UVICORN_WORKERS:-1}
+    volumes:
+      - ./data:/app/data
+      - ./frontend:/app/frontend
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; r=requests.get('http://localhost:8000/health'); exit(0 if r.status_code==200 else 1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3

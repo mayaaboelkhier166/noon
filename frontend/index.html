@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="api-base" content="http://localhost:9000" />
+  <meta name="description" content="Bilingual AI shopping assistant for Noon.com Egypt." />
+  <title>Noon Product QA Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <a class="skip-link" href="#question-input" data-i18n="skip">Skip to question input</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">n</div>
+        <div>
+          <h1>noon</h1>
+          <p data-i18n="brandSub">Product Assistant</p>
+        </div>
+      </div>
+
+      <div class="sidebar-tabs" role="tablist" aria-label="Sidebar sections">
+        <button class="tab-btn active" data-tab="categories" type="button" data-i18n="categories">Categories</button>
+        <button class="tab-btn" data-tab="history" type="button" data-i18n="history">History</button>
+      </div>
+
+      <section class="tab-panel active" id="categories-panel" aria-label="Categories">
+        <p class="section-label" data-i18n="shopByCategory">Shop by category</p>
+        <div class="category-list" id="category-list"></div>
+      </section>
+
+      <section class="tab-panel" id="history-panel" aria-label="Conversation history">
+        <div class="history-head">
+          <p class="section-label" data-i18n="recentChats">Recent chats</p>
+          <button class="text-btn" id="new-chat-btn" type="button" data-i18n="newChat">New chat</button>
+        </div>
+        <div class="session-list" id="session-list"></div>
+      </section>
+
+      <div class="sidebar-footer">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span data-i18n="engineActive">RAG engine active</span>
+      </div>
+    </aside>
+
+    <div class="scrim" id="scrim" hidden></div>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn mobile-only" id="menu-btn" type="button" aria-label="Open menu">
+          <span aria-hidden="true">☰</span>
+        </button>
+        <div>
+          <p class="eyebrow" data-i18n="topEyebrow">Noon Egypt QA</p>
+          <h2 data-i18n-html="title">Shop <span>noon</span></h2>
+        </div>
+        <div class="top-actions">
+          <button class="chip-btn" id="language-toggle" type="button" aria-label="Switch language">عربي</button>
+          <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme">
+            <span aria-hidden="true">◐</span>
+          </button>
+          <button class="text-btn" id="export-btn" type="button" data-i18n="export">Export</button>
+          <button class="text-btn" id="clear-btn" type="button" data-i18n="clear">Clear</button>
+        </div>
+      </header>
+
+      <section class="chat-area" id="chat-area" role="log" aria-live="polite" aria-busy="false">
+        <div class="welcome" id="welcome-screen">
+          <p class="welcome-kicker" data-i18n="welcomeKicker">Bilingual shopping intelligence</p>
+          <h2 data-i18n="welcomeTitle">Ask about products, prices, brands, and deals.</h2>
+          <p data-i18n="welcomeBody">
+            Answers are grounded in scraped Noon.com Egypt product data and include sources when available.
+          </p>
+          <div class="suggestion-grid" id="suggestion-grid"></div>
+        </div>
+      </section>
+
+      <footer class="composer">
+        <form class="composer-box" id="question-form">
+          <textarea id="question-input" rows="1" data-i18n-placeholder="placeholder"
+            placeholder="Ask about any product on noon.com" aria-label="Question"></textarea>
+          <button class="send-btn" id="send-btn" type="submit" aria-label="Send question">
+            <span aria-hidden="true">➜</span>
+          </button>
+        </form>
+        <p class="input-hint" data-i18n="hint">Enter to send. Shift+Enter for a new line.</p>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="vendor/dompurify.min.js"></script>
+  <script src="vendor/marked.min.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
